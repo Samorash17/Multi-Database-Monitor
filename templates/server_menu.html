@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ server.name }} — Database Monitor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/server_menu.css') }}">
+</head>
+<body>
+    {% macro ico(name) -%}
+    <svg class="ico" aria-hidden="true"><use href="#i-{{ name }}"></use></svg>
+    {%- endmacro %}
+    <svg class="sprite" aria-hidden="true">
+        <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+        <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+        <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+        <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16V9"/><path d="M12 16V5"/><path d="M17 16v-3"/></symbol>
+        <symbol id="i-wind" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></symbol>
+        <symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></symbol>
+        <symbol id="i-plug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a6 6 0 0 1-12 0V8z"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
+        <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></symbol>
+        <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8"/><path d="M8 17h6"/></symbol>
+        <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M8 16H3v5"/></symbol>
+        <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+        <symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2M9 2v2M15 20v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/></symbol>
+        <symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+        <symbol id="i-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4"/><circle cx="12" cy="14" r="8"/><path d="M12 14l3-3"/></symbol>
+        <symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01M6 18h.01"/></symbol>
+    </svg>
+
+    <div class="orb orb-a" aria-hidden="true"></div>
+    <div class="orb orb-b" aria-hidden="true"></div>
+    <div class="topbar">
+        <span class="topbar-brand" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg></span>
+        <div class="topbar-title">{{ app_name }}</div>
+        <div class="topbar-spacer"></div>
+        <div class="topbar-meta">{{ session.role }}</div>
+        <div class="topbar-meta">{{ server.name }}</div>
+        <a class="logout-link" href="{{ url_for('auth.logout') }}">{{ ico('logout') }} Log out</a>
+    </div>
+
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <a class="brand-back" href="/dashboard" title="Dashboard">{{ ico('home') }}</a>
+            <div class="brand-label">Server Detail</div>
+        </div>
+
+        <nav class="side-nav">
+            <div class="nav-section-label">Navigation</div>
+            {% if server.type == 'postgres' %}
+            <a href="/server/postgres/{{ server.name }}/sessions">
+                <span class="nav-icon">{{ ico('users') }}</span><span>Active Sessions</span>
+            </a>
+            <a href="/server/postgres/{{ server.name }}/long_queries">
+                <span class="nav-icon">{{ ico('clock') }}</span><span>Long Running Queries</span>
+            </a>
+            <a href="/server/postgres/{{ server.name }}/blocking">
+                <span class="nav-icon">{{ ico('lock') }}</span><span>Blocking Sessions</span>
+            </a>
+            <a href="/server/postgres/{{ server.name }}/bloat">
+                <span class="nav-icon">{{ ico('chart') }}</span><span>Bloat Percentage</span>
+            </a>
+            <a href="/server/postgres/{{ server.name }}/autovacuum">
+                <span class="nav-icon">{{ ico('wind') }}</span><span>Autovacuum Status</span>
+            </a>
+            <a href="/server/postgres/{{ server.name }}/database_size">
+                <span class="nav-icon">{{ ico('database') }}</span><span>Database Size</span>
+            </a>
+            <a href="/server/postgres/{{ server.name }}/connection_count">
+                <span class="nav-icon">{{ ico('plug') }}</span><span>Connection Count</span>
+            </a>
+            {% elif server.type == "oracle" %}
+            <a href="/server/oracle/{{ server.name }}/sessions">
+                <span class="nav-icon">{{ ico('users') }}</span><span>Active Sessions</span>
+            </a>
+            <a href="/server/oracle/{{ server.name }}/long_queries">
+                <span class="nav-icon">{{ ico('clock') }}</span><span>Long Running Queries</span>
+            </a>
+            <a href="/server/oracle/{{ server.name }}/blocking">
+                <span class="nav-icon">{{ ico('lock') }}</span><span>Blocking Sessions</span>
+            </a>
+            <a href="/server/oracle/{{ server.name }}/failed_jobs">
+                <span class="nav-icon">{{ ico('x') }}</span><span>Failed Jobs</span>
+            </a>
+            <a href="/server/oracle/{{ server.name }}/running_jobs">
+                <span class="nav-icon">{{ ico('play') }}</span><span>Running Jobs</span>
+            </a>
+            <a href="/server/oracle/{{ server.name }}/ora_errors">
+                <span class="nav-icon">{{ ico('file') }}</span><span>Ora Errors</span>
+            </a>
+            <a href="/server/oracle/{{ server.name }}/database_size">
+                <span class="nav-icon">{{ ico('database') }}</span><span>Database Size</span>
+            </a>
+            <a href="/server/oracle/{{ server.name }}/connection_count">
+                <span class="nav-icon">{{ ico('plug') }}</span><span>Connection Count</span>
+            </a>
+            {% elif server.type == "mysql" %}
+            <a href="/server/mysql/{{ server.name }}/sessions">
+                <span class="nav-icon">{{ ico('users') }}</span><span>Active Sessions</span>
+            </a>
+            <a href="/server/mysql/{{ server.name }}/long_queries">
+                <span class="nav-icon">{{ ico('clock') }}</span><span>Long Running Queries</span>
+            </a>
+            <a href="/server/mysql/{{ server.name }}/blocking">
+                <span class="nav-icon">{{ ico('lock') }}</span><span>Blocking Sessions</span>
+            </a>
+            <a href="/server/mysql/{{ server.name }}/database_size">
+                <span class="nav-icon">{{ ico('database') }}</span><span>Database Size</span>
+            </a>
+            <a href="/server/mysql/{{ server.name }}/connection_count">
+                <span class="nav-icon">{{ ico('plug') }}</span><span>Connection Count</span>
+            </a>
+            <a href="/server/mysql/{{ server.name }}/errors">
+                <span class="nav-icon">{{ ico('file') }}</span><span>Error Log</span>
+            </a>
+            {% else %}
+            <a href="/server/sql/{{ server.name }}/sessions">
+                <span class="nav-icon">{{ ico('users') }}</span><span>Active Sessions</span>
+            </a>
+            <a href="/server/sql/{{ server.name }}/long_queries">
+                <span class="nav-icon">{{ ico('clock') }}</span><span>Long Running Queries</span>
+            </a>
+            {% if server.custom_long_queries %}
+            <a href="/server/sql/{{ server.name }}/custom_long_queries">
+                <span class="nav-icon">{{ ico('clock') }}</span><span>Custom Long Running Queries (Greater than 1 hr)</span>
+            </a>
+            {% endif %}
+            <a href="/server/sql/{{ server.name }}/blocking">
+                <span class="nav-icon">{{ ico('lock') }}</span><span>Blocking Sessions</span>
+            </a>
+            <a href="/server/sql/{{ server.name }}/failed_jobs">
+                <span class="nav-icon">{{ ico('x') }}</span><span>Failed Jobs</span>
+            </a>
+            <a href="/server/sql/{{ server.name }}/running_jobs">
+                <span class="nav-icon">{{ ico('play') }}</span><span>Running Jobs</span>
+            </a>
+            <a href="/server/sql/{{ server.name }}/sql_logs">
+                <span class="nav-icon">{{ ico('file') }}</span><span>SQL Logs</span>
+            </a>
+            <a href="/server/sql/{{ server.name }}/database_size">
+                <span class="nav-icon">{{ ico('database') }}</span><span>Database Size</span>
+            </a>
+            <a href="/server/sql/{{ server.name }}/connection_count">
+                <span class="nav-icon">{{ ico('plug') }}</span><span>Connection Count</span>
+            </a>
+            {% endif %}
+        </nav>
+    </div>
+
+    <div class="content">
+        <div class="refresh-row">
+            <span class="refresh-time" id="ts"></span>
+            <button class="btn-refresh" type="button" onclick="location.reload()">{{ ico('refresh') }} Refresh</button>
+        </div>
+
+        <div class="server-hero {{ server.type }}">
+            <div class="hero-icon">{{ ico('server') }}</div>
+            <div class="hero-info">
+                <div class="hero-name">{{ server.name }}</div>
+                <div class="hero-host">{{ server.sqlname }}</div>
+                <div class="hero-badges">
+                    {% if server.type == 'postgres' %}
+                    <span class="badge badge-pg">PostgreSQL</span>
+                    {% elif server.type == 'oracle' %}
+                    <span class="badge badge-ora">Oracle</span>
+                    {% elif server.type == 'mysql' %}
+                    <span class="badge badge-my">MySQL</span>
+                    {% else %}
+                    <span class="badge badge-sql">SQL Server</span>
+                    {% endif %}
+                    <span class="badge badge-gray">{{ server.edition }}</span>
+                    <span class="badge badge-gray">{{ server.version }}</span>
+                    {% if server.status == 'ONLINE' %}
+                    <span class="badge badge-green">ONLINE</span>
+                    {% elif server.status == 'CHECKING' %}
+                    <span class="badge badge-gray">CHECKING</span>
+                    {% else %}
+                    <span class="badge badge-red">{{ server.status or 'OFFLINE' }}</span>
+                    {% endif %}
+                </div>
+                {% if server.error %}
+                <p class="hero-error">{{ server.error }}</p>
+                {% endif %}
+            </div>
+            <div class="hero-metrics">
+                {% macro chip(kind, suffix='') -%}
+                <div class="hm-val{% if kind == 'uptime' %} hm-uptime{% endif %}">{% if metrics.offline %}Offline{% elif metrics.pending %}…{% elif metrics[kind] is none %}—{% else %}{{ metrics[kind] }}{% if suffix %}<span>{{ suffix }}</span>{% endif %}{% endif %}</div>
+                {%- endmacro %}
+                <div class="hm">
+                    <div class="hm-label">{{ ico('cpu') }} CPU</div>
+                    {{ chip('cpu', '%') }}
+                </div>
+                <div class="hm">
+                    <div class="hm-label">{{ ico('activity') }} Mem</div>
+                    {{ chip('memory', '%') }}
+                </div>
+                <div class="hm">
+                    <div class="hm-label">{{ ico('timer') }} Uptime</div>
+                    {{ chip('uptime') }}
+                </div>
+            </div>
+        </div>
+
+        {% macro connection_counts(rows) %}
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">{{ ico('plug') }} Connection Count</span>
+            </div>
+            {% if rows and rows[0].get('Error') %}
+            <div class="empty-state is-error">{{ rows[0].Error }}</div>
+            {% else %}
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Database</th>
+                            <th>Active Connection</th>
+                            <th>Inactive Connection</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in rows or [] %}
+                        <tr>
+                            <td>{{ c['Database'] }}</td>
+                            <td>{{ c['Active Connection'] }}</td>
+                            <td>{{ c['Inactive Connection'] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+        {% endmacro %}
+
+        {% if loading %}
+        <div class="loading-panel" id="live-slot">Loading {{ server.name }} metrics…</div>
+        {% elif server.type == 'postgres' %}
+        <p class="section-title">Sessions &amp; Queries</p>
+        <div class="two-col">
+            <div id="pg-sessions">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">{{ ico('users') }} Active Sessions</span>
+                        <span class="card-count">{{ pg_sessions|length }}</span>
+                    </div>
+                    {% if pg_sessions and pg_sessions[0].get('pid') != 'ERROR' %}
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>PID</th>
+                                    <th>User</th>
+                                    <th>App</th>
+                                    <th>Client</th>
+                                    <th>State</th>
+                                    <th>Duration</th>
+                                    <th>Blocking</th>
+                                    <th>SQL Text</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for s in pg_sessions %}
+                                <tr>
+                                    <td>{{ s.pid }}</td>
+                                    <td>{{ s.usename or '—' }}</td>
+                                    <td>{{ s.application_name or '—' }}</td>
+                                    <td>{{ s.client_addr or 'local' }}</td>
+                                    <td>
+                                        <span class="status-chip chip-{{ (s.state or 'na')|lower|replace(' ','_') }}">
+                                            {{ s.state or 'unknown' }}
+                                        </span>
+                                    </td>
+                                    <td>{{ s.duration }}</td>
+                                    <td>{{ s.blocking_session_id or '-' }}</td>
+                                    <td class="sql-cell">{{ s.sql_text }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state{% if pg_sessions and pg_sessions[0].get('pid') == 'ERROR' %} is-error{% endif %}">
+                        {% if pg_sessions and pg_sessions[0].get('pid') == 'ERROR' %}{{ pg_sessions[0].get('usename','Could not load active sessions.') }}
+                        {% else %}No active sessions{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div id="pg-queries">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">{{ ico('clock') }} Long Running Queries (Greater than 10 Mins)</span>
+                        <span class="card-count">{{ pg_long_queries|length }}</span>
+                    </div>
+                    {% if pg_long_queries and not pg_long_queries[0].get('Error') %}
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>PID</th>
+                                    <th>User</th>
+                                    <th>State</th>
+                                    <th>Duration</th>
+                                    <th>Query</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for q in pg_long_queries %}
+                                <tr>
+                                    <td>{{ q.pid }}</td>
+                                    <td>{{ q.usename or '—' }}</td>
+                                    <td>
+                                        <span class="status-chip chip-{{ (q.state or 'na')|lower|replace(' ','_') }}">{{ q.state }}</span>
+                                    </td>
+                                    <td>{{ q.duration_min }}</td>
+                                    <td class="truncate">{{ q.query_snippet or '—' }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state{% if pg_long_queries and pg_long_queries[0].get('Error') %} is-error{% endif %}">
+                        {% if pg_long_queries and pg_long_queries[0].get('Error') %}{{ pg_long_queries[0].Error }}
+                        {% else %}No long-running queries{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <p class="section-title">Table Health</p>
+        <div class="two-col">
+            <div id="pg-bloat">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">{{ ico('chart') }} Table Bloat</span>
+                        <span class="card-count">{{ pg_bloat|length }}</span>
+                    </div>
+                    {% if pg_bloat and not pg_bloat[0].get('Error') %}
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Database</th>
+                                    <th>Schema</th>
+                                    <th>Table</th>
+                                    <th>Live</th>
+                                    <th>Dead</th>
+                                    <th>Bloat %</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for b in pg_bloat %}
+                                <tr>
+                                    <td>{{ b.database_name }}</td>
+                                    <td>{{ b.schemaname }}</td>
+                                    <td>{{ b.relname }}</td>
+                                    <td>{{ b.n_live_tup }}</td>
+                                    <td>{{ b.n_dead_tup }}</td>
+                                    <td>
+                                        {{ b.bloat_percent }}%
+                                        <div class="bloat-bar">
+                                            <div class="bloat-fill {{ 'high' if b.bloat_percent|float >= 40 else ('warn' if b.bloat_percent|float >= 20 else '') }}"
+                                                 data-width="{{ [b.bloat_percent|float, 100]|min }}"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state{% if pg_bloat and pg_bloat[0].get('Error') %} is-error{% endif %}">
+                        {% if pg_bloat and pg_bloat[0].get('Error') %}{{ pg_bloat[0].Error }}
+                        {% else %}No bloat data available{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div id="pg-vacuum">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">{{ ico('wind') }} Autovacuum Status</span>
+                        <span class="card-count">{{ pg_autovacuum|length }}</span>
+                    </div>
+                    {% if pg_autovacuum and not pg_autovacuum[0].get('Error') %}
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Database</th>
+                                    <th>Schema</th>
+                                    <th>Table</th>
+                                    <th>Last Vacuum</th>
+                                    <th>Last Autovacuum</th>
+                                    <th>Count</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for v in pg_autovacuum %}
+                                <tr>
+                                    <td>{{ v.database_name }}</td>
+                                    <td>{{ v.schemaname }}</td>
+                                    <td>{{ v.relname }}</td>
+                                    <td>{{ v.last_vacuum.strftime('%m-%d %H:%M') if v.last_vacuum else '—' }}</td>
+                                    <td>{{ v.last_autovacuum.strftime('%m-%d %H:%M') if v.last_autovacuum else '—' }}</td>
+                                    <td>{{ v.autovacuum_count }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state{% if pg_autovacuum and pg_autovacuum[0].get('Error') %} is-error{% endif %}">
+                        {% if pg_autovacuum and pg_autovacuum[0].get('Error') %}{{ pg_autovacuum[0].Error }}
+                        {% else %}No vacuum data available{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <p class="section-title">Storage</p>
+        <div id="pg-dbsize">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">{{ ico('database') }} Database Sizes</span>
+                    <span class="card-count">{{ pg_db_sizes|length }}</span>
+                </div>
+                {% if pg_db_sizes and not pg_db_sizes[0].get('Error') %}
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Database</th>
+                                <th>Size (GB)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for d in pg_db_sizes %}
+                            <tr>
+                                <td>{{ d.datname }}</td>
+                                <td>{{ d.size_gb }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state{% if pg_db_sizes and pg_db_sizes[0].get('Error') %} is-error{% endif %}">
+                    {% if pg_db_sizes and pg_db_sizes[0].get('Error') %}{{ pg_db_sizes[0].Error }}
+                    {% else %}No data available{% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div id="pg-connectioncount">
+            {{ connection_counts(pg_connection_count) }}
+        </div>
+
+        {% elif server.type == "oracle" %}
+        <p class="section-title">Sessions &amp; Queries</p>
+        <div class="two-col">
+            <div id="ora-sessions">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">{{ ico('users') }} Active Sessions</span>
+                        <span class="card-count">{{ oracle_sessions|length }}</span>
+                    </div>
+                    {% if oracle_sessions and oracle_sessions[0].sid != 'ERROR' %}
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>SID</th>
+                                    <th>User</th>
+                                    <th>Machine</th>
+                                    <th>Status</th>
+                                    <th>Duration</th>
+                                    <th>Blocking</th>
+                                    <th>SQL Text</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for s in oracle_sessions %}
+                                <tr>
+                                    <td>{{ s.sid }}</td>
+                                    <td>{{ s.username }}</td>
+                                    <td>{{ s.machine }}</td>
+                                    <td>
+                                        <span class="status-chip chip-{{ (s.status or 'na')|lower|replace(' ','_') }}">
+                                            {{ s.status }}
+                                        </span>
+                                    </td>
+                                    <td>{{ s.duration }}</td>
+                                    <td>{{ s.blocking_session or '-' }}</td>
+                                    <td class="sql-cell">{{ s.sql_text }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state{% if oracle_sessions %} is-error{% endif %}">
+                        {% if oracle_sessions %}
+                        {{ oracle_sessions[0].username }}
+                        {% else %}
+                        No active sessions
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div id="ora-longqueries">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">{{ ico('clock') }} Long Running Queries (Greater than 10 Mins)</span>
+                        <span class="card-count">{{ oracle_long_queries|length }}</span>
+                    </div>
+                    {% if oracle_long_queries and not oracle_long_queries[0].get('Error') %}
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>SID</th>
+                                    <th>User</th>
+                                    <th>Duration</th>
+                                    <th>SQL Text</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for q in oracle_long_queries %}
+                                <tr>
+                                    <td>{{ q.sid }}</td>
+                                    <td>{{ q.username }}</td>
+                                    <td>{{ q.duration_min }}</td>
+                                    <td class="sql-cell">{{ q.sql_text }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state{% if oracle_long_queries and oracle_long_queries[0].get('Error') %} is-error{% endif %}">
+                        {% if oracle_long_queries and oracle_long_queries[0].get('Error') %}
+                        {{ oracle_long_queries[0].Error }}
+                        {% else %}
+                        No long running queries
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <p class="section-title">Jobs &amp; Blocking</p>
+        <div class="two-col">
+            <div id="ora-blocking">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">{{ ico('lock') }} Blocking Sessions</span>
+                        <span class="card-count">{{ oracle_blocking|length }}</span>
+                    </div>
+                    {% if oracle_blocking and not oracle_blocking[0].get('Error') %}
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>SID</th>
+                                    <th>User</th>
+                                    <th>Blocking SID</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for b in oracle_blocking %}
+                                <tr>
+                                    <td>{{ b.sid }}</td>
+                                    <td>{{ b.username }}</td>
+                                    <td>{{ b.blocking_session }}</td>
+                                    <td>{{ b.status }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state{% if oracle_blocking and oracle_blocking[0].get('Error') %} is-error{% endif %}">
+                        {% if oracle_blocking and oracle_blocking[0].get('Error') %}
+                        {{ oracle_blocking[0].Error }}
+                        {% else %}
+                        No blocking sessions
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div id="ora-runningjobs">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">{{ ico('play') }} Running Jobs</span>
+                        <span class="card-count">{{ oracle_running_jobs|length }}</span>
+                    </div>
+                    {% if oracle_running_jobs and not oracle_running_jobs[0].get('Error') %}
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Job</th>
+                                    <th>Session</th>
+                                    <th>Elapsed</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for j in oracle_running_jobs %}
+                                <tr>
+                                    <td>{{ j.job_name }}</td>
+                                    <td>{{ j.session_id }}</td>
+                                    <td>{{ j.elapsed_time }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state{% if oracle_running_jobs and oracle_running_jobs[0].get('Error') %} is-error{% endif %}">
+                        {% if oracle_running_jobs and oracle_running_jobs[0].get('Error') %}
+                        {{ oracle_running_jobs[0].Error }}
+                        {% else %}
+                        No running jobs
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div id="ora-errors">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">{{ ico('file') }} Ora Errors</span>
+                    <span class="card-count">{{ oracle_errors|length }}</span>
+                </div>
+                {% if oracle_errors and not oracle_errors[0].get('Error') %}
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Error Log</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for err in oracle_errors %}
+                            <tr>
+                                <td>{{ err.error_time }}</td>
+                                <td class="sql-cell">{{ err.message_text }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state{% if oracle_errors and oracle_errors[0].get('Error') %} is-error{% endif %}">
+                    {% if oracle_errors and oracle_errors[0].get('Error') %}
+                    {{ oracle_errors[0].Error }}
+                    {% else %}
+                    No ORA errors
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <p class="section-title">Storage</p>
+        <div class="two-col">
+            <div id="ora-dbsize">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">{{ ico('database') }} Database Size</span>
+                    </div>
+                    {% if oracle_database_size and oracle_database_size[0].get('Error') %}
+                    <div class="empty-state is-error">{{ oracle_database_size[0].Error }}</div>
+                    {% else %}
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Database</th>
+                                    <th>Size (GB)</th>
+                                    <th>Allocated (GB)</th>
+                                    <th>Free (GB)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for d in oracle_database_size %}
+                                <tr>
+                                    <td>{{ d.database_name }}</td>
+                                    <td>{{ d.size_gb }}</td>
+                                    <td>{{ d.allocated_gb }}</td>
+                                    <td>{{ d.free_gb }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div id="ora-connectioncount">
+                {{ connection_counts(oracle_connection_count) }}
+            </div>
+        </div>
+
+        <p class="section-title">Scheduler</p>
+        <div id="ora-failedjobs">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">{{ ico('x') }} Failed Jobs</span>
+                    <span class="card-count">{{ oracle_failed_jobs|length }}</span>
+                </div>
+                {% if oracle_failed_jobs and oracle_failed_jobs[0].get('Error') %}
+                <div class="empty-state is-error">{{ oracle_failed_jobs[0].Error }}</div>
+                {% else %}
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Job</th>
+                                <th>Status</th>
+                                <th>Start Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for f in oracle_failed_jobs %}
+                            <tr>
+                                <td>{{ f.job_name }}</td>
+                                <td>{{ f.status }}</td>
+                                <td>{{ f.actual_start_date }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% elif server.type == "mysql" %}
+        <p class="section-title">Sessions &amp; Queries</p>
+        <div class="two-col">
+            <div id="my-sessions">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">{{ ico('users') }} Active Sessions</span>
+                        <span class="card-count">{{ mysql_sessions|length }}</span>
+                    </div>
+                    {% if mysql_sessions and not mysql_sessions[0].get('Error') %}
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>User</th>
+                                    <th>Database</th>
+                                    <th>State</th>
+                                    <th>Duration</th>
+                                    <th>SQL Text</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for s in mysql_sessions %}
+                                <tr>
+                                    <td>{{ s.pid }}</td>
+                                    <td>{{ s.user_name }}</td>
+                                    <td>{{ s.database_name }}</td>
+                                    <td>{{ s.state }}</td>
+                                    <td>{{ s.duration }}</td>
+                                    <td class="sql-cell">{{ s.sql_text }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state{% if mysql_sessions and mysql_sessions[0].get('Error') %} is-error{% endif %}">
+                        {% if mysql_sessions and mysql_sessions[0].get('Error') %}{{ mysql_sessions[0].Error }}
+                        {% else %}No active sessions{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div id="my-longqueries">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">{{ ico('clock') }} Long Running Queries (Greater than 10 Mins)</span>
+                        <span class="card-count">{{ mysql_long_queries|length }}</span>
+                    </div>
+                    {% if mysql_long_queries and not mysql_long_queries[0].get('Error') %}
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>User</th>
+                                    <th>Database</th>
+                                    <th>Duration</th>
+                                    <th>SQL Text</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for q in mysql_long_queries %}
+                                <tr>
+                                    <td>{{ q.pid }}</td>
+                                    <td>{{ q.user_name }}</td>
+                                    <td>{{ q.database_name }}</td>
+                                    <td>{{ q.duration }}</td>
+                                    <td class="sql-cell">{{ q.sql_text }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state{% if mysql_long_queries and mysql_long_queries[0].get('Error') %} is-error{% endif %}">
+                        {% if mysql_long_queries and mysql_long_queries[0].get('Error') %}{{ mysql_long_queries[0].Error }}
+                        {% else %}No long-running queries{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <p class="section-title">Locks</p>
+        <div class="two-col">
+            <div id="my-blocking">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">{{ ico('lock') }} Blocking Sessions</span>
+                        <span class="card-count">{{ mysql_blocking|length }}</span>
+                    </div>
+                    {% if mysql_blocking and not mysql_blocking[0].get('Error') %}
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Waiting ID</th>
+                                    <th>Waiting User</th>
+                                    <th>Blocking ID</th>
+                                    <th>Blocking User</th>
+                                    <th>Query</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for b in mysql_blocking %}
+                                <tr>
+                                    <td>{{ b.waiting_id }}</td>
+                                    <td>{{ b.waiting_user }}</td>
+                                    <td>{{ b.blocking_id }}</td>
+                                    <td>{{ b.blocking_user }}</td>
+                                    <td class="sql-cell">{{ b.waiting_query }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state{% if mysql_blocking and mysql_blocking[0].get('Error') %} is-error{% endif %}">
+                        {% if mysql_blocking and mysql_blocking[0].get('Error') %}{{ mysql_blocking[0].Error }}
+                        {% else %}No blocking sessions{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <p class="section-title">Storage</p>
+        <div class="two-col">
+            <div id="my-dbsize">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">{{ ico('database') }} Database Size</span>
+                    </div>
+                    {% if mysql_database_size and mysql_database_size[0].get('Error') %}
+                    <div class="empty-state is-error">{{ mysql_database_size[0].Error }}</div>
+                    {% else %}
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Database</th>
+                                    <th>Size (GB)</th>
+                                    <th>Allocated (GB)</th>
+                                    <th>Free (GB)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for d in mysql_database_size %}
+                                <tr>
+                                    <td>{{ d.database_name }}</td>
+                                    <td>{{ d.size_gb }}</td>
+                                    <td>{{ d.allocated_gb }}</td>
+                                    <td>{{ d.free_gb }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div id="my-connectioncount">
+                {{ connection_counts(mysql_connection_count) }}
+            </div>
+        </div>
+
+        <div id="my-errors">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">{{ ico('file') }} Error Log</span>
+                    <span class="card-count">{{ mysql_errors|length }}</span>
+                </div>
+                {% if mysql_errors and not mysql_errors[0].get('Error') %}
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Error Log</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for err in mysql_errors %}
+                            <tr>
+                                <td>{{ err.error_time }}</td>
+                                <td class="sql-cell">{{ err.message_text }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state{% if mysql_errors and mysql_errors[0].get('Error') %} is-error{% endif %}">
+                    {% if mysql_errors and mysql_errors[0].get('Error') %}{{ mysql_errors[0].Error }}
+                    {% else %}No MySQL errors{% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% else %}
+        <p class="section-title">Sessions &amp; Queries</p>
+        <div class="two-col">
+            <div id="sql-sessions">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">{{ ico('users') }} Active Sessions</span>
+                        <span class="card-count">{{ sessions|length }}</span>
+                    </div>
+                    {% if sessions and sessions[0].session_id != 'ERROR' %}
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>SID</th>
+                                    <th>Login</th>
+                                    <th>Host</th>
+                                    <th>Status</th>
+                                    <th>Duration</th>
+                                    <th>Blocking</th>
+                                    <th>SQL Text</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for s in sessions %}
+                                <tr>
+                                    <td>{{ s.session_id }}</td>
+                                    <td>{{ s.login }}</td>
+                                    <td>{{ s.host }}</td>
+                                    <td>
+                                        <span class="status-chip chip-{{ s.status|lower if s.status|lower in ['running','sleeping','waiting'] else 'na' }}">
+                                            {{ s.status }}
+                                        </span>
+                                    </td>
+                                    <td>{{ s.duration }}</td>
+                                    <td>{{ s.blocking_session_id or '-' }}</td>
+                                    <td class="sql-cell">{{ s.sql_text }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state{% if sessions and sessions[0].session_id == 'ERROR' %} is-error{% endif %}">
+                        {% if sessions and sessions[0].session_id == 'ERROR' %}{{ sessions[0].status }}
+                        {% else %}No active sessions{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div id="sql-queries">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">{{ ico('clock') }} Long Running Queries (Greater than 10 Mins)</span>
+                        <span class="card-count">{{ long_queries|length }}</span>
+                    </div>
+                    {% if long_queries and long_queries[0].database != 'ERROR' %}
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Database</th>
+                                    <th>Duration</th>
+                                    <th>Query / Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for q in long_queries %}
+                                <tr>
+                                    <td>{{ q.database }}</td>
+                                    <td>{{ q.duration_min }}</td>
+                                    <td class="truncate">{{ q.query }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state{% if long_queries and long_queries[0].database == 'ERROR' %} is-error{% endif %}">
+                        {% if long_queries and long_queries[0].database == 'ERROR' %}{{ long_queries[0].query }}
+                        {% else %}No long-running queries{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {% if server.custom_long_queries %}
+        <p class="section-title">Custom Long Running Queries (Greater than 1 hr)</p>
+        <div id="sql-custom-queries">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">{{ ico('clock') }} Custom Long Running Queries (Greater than 1 hr)</span>
+                    <span class="card-count">{{ custom_long_queries|length if custom_long_queries else 0 }}</span>
+                </div>
+                {% if custom_long_queries and custom_long_queries[0].database != 'ERROR' %}
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Database</th>
+                                <th>Duration</th>
+                                <th>Query / Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for q in custom_long_queries %}
+                            <tr>
+                                <td>{{ q.database }}</td>
+                                <td>{{ q.duration_min }}</td>
+                                <td class="truncate">{{ q.query }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state{% if custom_long_queries and custom_long_queries[0].database == 'ERROR' %} is-error{% endif %}">
+                    {% if custom_long_queries and custom_long_queries[0].database == 'ERROR' %}{{ custom_long_queries[0].query }}
+                    {% else %}No custom long-running queries{% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <p class="section-title">Blocking &amp; Jobs</p>
+        <div class="two-col">
+            <div id="sql-blocking">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">{{ ico('lock') }} Blocking Sessions</span>
+                        <span class="card-count">{{ blocking|length }}</span>
+                    </div>
+                    {% if blocking and blocking[0].blocked_spid != 'ERROR' %}
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Blocked SPID</th>
+                                    <th>Blocking SPID</th>
+                                    <th>Database</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for b in blocking %}
+                                <tr>
+                                    <td>{{ b.blocked_spid }}</td>
+                                    <td>{{ b.blocking_spid }}</td>
+                                    <td>{{ b.database }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state{% if blocking and blocking[0].blocked_spid == 'ERROR' %} is-error{% endif %}">
+                        {% if blocking and blocking[0].blocked_spid == 'ERROR' %}{{ blocking[0].database }}
+                        {% else %}No blocking detected{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">{{ ico('play') }} Running Jobs</span>
+                    <span class="card-count">{{ rows|length }}</span>
+                </div>
+                {% if rows and rows[0].JobName != 'ERROR' %}
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Job Name</th>
+                                <th>Current Step</th>
+                                <th>Start Time</th>
+                                <th>Duration</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in rows %}
+                            <tr>
+                                <td>{{ r.JobName }}</td>
+                                <td>{{ r.CurrentStep }}</td>
+                                <td>{{ r.StartTime.strftime('%d-%b-%Y %H:%M:%S') if r.StartTime else '-' }}</td>
+                                <td class="cell-center">{{ r.RunningMinutes }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state{% if rows and rows[0].JobName == 'ERROR' %} is-error{% endif %}">
+                    {% if rows and rows[0].JobName == 'ERROR' %}
+                    {{ rows[0].CurrentStep }}
+                    {% else %}
+                    No SQL Agent jobs are currently running.
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div id="sql-connectioncount">
+            {{ connection_counts(sql_connection_count) }}
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="{{ url_for('static', filename='js/server_menu.js') }}"></script>
+</body>
+</html>

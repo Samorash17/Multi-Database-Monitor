@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Server Monitoring Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+    <div class="orb orb-a" aria-hidden="true"></div>
+    <div class="orb orb-b" aria-hidden="true"></div>
+    <div class="topbar">
+        <span class="topbar-brand" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg></span>
+        <div class="topbar-title">{{ app_name }}</div>
+        <div class="topbar-spacer"></div>
+        <div class="topbar-meta">{{ session.role }}</div>
+        <div class="topbar-meta">SQL · PostgreSQL · Oracle · MySQL</div>
+        <a class="logout-link" href="{{ url_for('auth.logout') }}">Log out</a>
+    </div>
+
+    <div class="sidebar">
+        <h2>Monitoring Tool</h2>
+
+        <div class="menu-title" onclick="toggleSQL(this)">
+            <span>SQL Server</span><span class="chev">▼</span>
+        </div>
+        <div id="sqlServers" class="serverMenu">
+            {% for server in servers %}
+                {% if server.type == "mssql" %}
+                <a href="/server/{{ server.name }}">{{ server.name }}</a>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <div class="menu-title" onclick="togglePG(this)">
+            <span>PostgreSQL</span><span class="chev">▼</span>
+        </div>
+        <div id="pgServers" class="serverMenu">
+            {% for server in servers %}
+                {% if server.type == "postgres" %}
+                <a href="/server/{{ server.name }}">{{ server.name }}</a>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <div class="menu-title" onclick="toggleOracle(this)">
+            <span>Oracle</span><span class="chev">▼</span>
+        </div>
+        <div id="oracleServers" class="serverMenu">
+            {% for server in servers %}
+                {% if server.type == "oracle" %}
+                <a href="/server/{{ server.name }}">{{ server.name }}</a>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <div class="menu-title" onclick="toggleMySQL(this)">
+            <span>MySQL</span><span class="chev">▼</span>
+        </div>
+        <div id="mysqlServers" class="serverMenu">
+            {% for server in servers %}
+                {% if server.type == "mysql" %}
+                <a href="/server/{{ server.name }}">{{ server.name }}</a>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="dashboard-header">
+            <div class="dashboard-title">
+                <h1>Enterprise Monitoring Dashboard</h1>
+                <p>Select a SQL Server, PostgreSQL, Oracle or MySQL instance from the left navigation.</p>
+            </div>
+            <div class="logo-container">
+                <svg class="company-logo" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Display Name</th>
+                        <th>SQL Instance</th>
+                        <th>Status</th>
+                        <th>Edition</th>
+                        <th>Version</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for server in servers %}
+                    <tr data-server="{{ server.name }}">
+                        <td>{{ server.name }}</td>
+                        <td>{{ server.sqlname }}</td>
+                        <td class="server-status">
+                            {% if server.status == "ONLINE" %}
+                            <span class="status-online">● ONLINE</span>
+                            {% elif server.status == "CHECKING" %}
+                            <span class="status-checking">● Checking…</span>
+                            {% else %}
+                            <span class="status-offline">● OFFLINE</span>
+                            {% endif %}
+                        </td>
+                        <td class="server-edition">{{ server.edition }}</td>
+                        <td class="server-version">{{ server.version }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

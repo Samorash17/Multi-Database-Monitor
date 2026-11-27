@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }} · Sign in</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+<body>
+    <div class="orb orb-a" aria-hidden="true"></div>
+    <div class="orb orb-b" aria-hidden="true"></div>
+    <main class="wrap">
+        <span class="brand-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg><span>{{ app_name }}</span></span>
+        <section class="intro">
+            <h1>Production Database Monitoring</h1>
+            <p>Sign in to view SQL Server, PostgreSQL, and Oracle health.</p>
+            <ul class="pills">
+                <li>SQL Server</li>
+                <li>PostgreSQL</li>
+                <li>Oracle</li>
+            </ul>
+        </section>
+        <form class="card" method="post" action="{{ url_for('auth.login') }}" autocomplete="off">
+            <h2>Sign in</h2>
+            <p class="card-note">Any <strong>@{{ allowed_domain }}</strong> user can sign in with their corporate password. Do not sign in with a .ext account.</p>
+            {% if error %}
+            <p class="error">{{ error }}</p>
+            {% endif %}
+            <input type="hidden" name="next" value="{{ next_url or '/' }}">
+            <label class="field">
+                <span>User ID</span>
+                <input type="email"
+                       name="user_id"
+                       value="{{ user_id or '' }}"
+                       placeholder="name@{{ allowed_domain }}"
+                       autocomplete="off"
+                       autocapitalize="off"
+                       spellcheck="false"
+                       pattern="[^@\s]+@{{ allowed_domain | replace('.', '\.') }}"
+                       title="Use your name@{{ allowed_domain }} user id"
+                       required>
+            </label>
+            <label class="field">
+                <span>Password</span>
+                <input type="password"
+                       name="password"
+                       placeholder="Password"
+                       autocomplete="current-password"
+                       required>
+            </label>
+            <button type="submit">Sign in</button>
+        </form>
+    </main>
+</body>
+</html>

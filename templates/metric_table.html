@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - {{ server.name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/metric_table.css') }}">
+</head>
+<body>
+    <div class="orb orb-a" aria-hidden="true"></div>
+    <div class="orb orb-b" aria-hidden="true"></div>
+    <div class="topbar">
+        <span class="topbar-brand" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg></span>
+        <div class="topbar-title">{{ app_name }}</div>
+        <div class="topbar-spacer"></div>
+        <div class="topbar-meta">{{ session.role }}</div>
+        <div class="topbar-meta">{{ server.name }}</div>
+        <a class="logout-link" href="{{ url_for('auth.logout') }}">Log out</a>
+    </div>
+
+    <div class="content">
+        <a class="back-link" href="/server/{{ server.name }}">
+            <span class="back-arrow" aria-hidden="true">←</span>
+            Return to server detail
+        </a>
+        <div class="header">
+            <h2>{{ title }}</h2>
+            <p><b>Server :</b> {{ server.sqlname }}</p>
+        </div>
+
+        <div class="table-card" id="metric-card">
+            {% if loading %}
+            <div class="empty-state" id="metric-loading">Loading {{ title }}…</div>
+            {% elif rows %}
+                {% set first_row = rows[0] %}
+                {% set ns = namespace(err=first_row.get('Error')) %}
+                {% if not ns.err and (first_row.values() | list | first) == 'ERROR' %}
+                    {% for value in first_row.values() %}
+                        {% if value and value != 'ERROR' and not ns.err %}
+                            {% set ns.err = value %}
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+                {% if ns.err %}
+                <div class="error-banner">⚠ {{ ns.err }}</div>
+                {% else %}
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                {% for col in first_row.keys() %}
+                                <th>{% if col == 'duration_min' %}Duration{% elif col == 'database_name' %}Database{% elif col == 'size_gb' %}Size (GB){% elif col == 'allocated_gb' %}Allocated (GB){% elif col == 'free_gb' %}Free (GB){% else %}{{ col.replace('_', ' ') }}{% endif %}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in rows %}
+                            <tr>
+                                {% for col, value in row.items() %}
+                                <td class="{{ 'sql-cell' if 'sql' in col|lower or 'query' in col|lower or 'text' in col|lower else '' }}">
+                                    {{ value if value is not none else '-' }}
+                                </td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+            {% else %}
+            <div class="empty-state">
+                <h3>No {{ title }} Found</h3>
+                <p>There are currently no records available.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/metric_table.js') }}"></script>
+</body>
+</html>
