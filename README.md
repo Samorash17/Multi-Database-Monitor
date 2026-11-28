@@ -140,24 +140,7 @@ jumping between **SSMS**, **pgAdmin**, **SQL Developer** and a handful of saved 
 
 ---
 
-## 📸 Screenshots
 
-> Add your own screenshots to [`docs/screenshots/`](docs/screenshots/) using the file names below.
-> **Blur or mask real hostnames, logins and query text before committing.**
-
-<div align="center">
-
-| Login | Fleet Dashboard |
-|:---:|:---:|
-| <img src="docs/screenshots/login.png" alt="Login page" width="420"/> | <img src="docs/screenshots/dashboard.png" alt="Fleet dashboard" width="420"/> |
-
-| Server Detail | Metric Table |
-|:---:|:---:|
-| <img src="docs/screenshots/server-detail.png" alt="Server detail" width="420"/> | <img src="docs/screenshots/metric-table.png" alt="Metric table" width="420"/> |
-
-</div>
-
----
 
 ## 🛠️ Tech Stack
 
